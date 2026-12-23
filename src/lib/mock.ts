@@ -8,19 +8,13 @@ export type Panel = {
   status: PanelStatus;
 };
 
-export const mockPanels: Panel[] = Array.from({ length: 24 }, (_, i) => {
-  const id = i + 1;
-  const fault = id === 9;
-  return {
-    id,
-    row_no: Math.floor(i / 6),
-    col_no: i % 6,
-    watts: fault ? 41 : 296 + ((i * 7) % 15),
-    status: fault ? "fault" : "ok",
-  };
-});
-
-export const mockPending = 1;
+export const mockPanels: Panel[] = Array.from({ length: 24 }, (_, i) => ({
+  id: i + 1,
+  row_no: Math.floor(i / 6),
+  col_no: i % 6,
+  watts: 296 + ((i * 7) % 15),
+  status: "ok" as PanelStatus,
+}));
 
 export type Incident = {
   id: number;
@@ -32,14 +26,4 @@ export type Incident = {
   created: string;
 };
 
-export const mockIncidents: Incident[] = [
-  {
-    id: 1,
-    panel_id: 9,
-    cause: "Possible disconnected or failed panel (sample text).",
-    action: "Inspect connectors and wiring.",
-    severity: "high",
-    status: "pending",
-    created: "Today, 10:42",
-  },
-];
+export const mockIncidents: Incident[] = [];
