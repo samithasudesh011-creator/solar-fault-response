@@ -12,15 +12,32 @@ import { generateReadings, type Mode, type Reading } from "@/lib/simulator";
 export default function Dashboard() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [panels, setPanels] = useState(mockPanels);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!mode) return;
     let tick = 0;
+    let busy = false;
 
-    const send = () => {
+    const send = async () => {
       const readings: Reading[] = generateReadings(mode, tick++);
-      console.log("readings", mode, JSON.stringify({ readings }));
       setPanels((prev) => prev.map((p) => ({ ...p, watts: readings[p.id - 1].watts })));
+
+      if (busy) return; // කලින් request එක තවම ඉවර නෑ
+      busy = true;
+      try {
+        const res = await fetch("/api/readings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ readings }),
+        });
+        const data = await res.json().catch(() => null);
+        setSendError(res.ok ? null : (data?.error ?? "Could not send readings"));
+      } catch {
+        setSendError("Could not send readings");
+      } finally {
+        busy = false;
+      }
     };
 
     const first = setTimeout(send, 0);
@@ -43,6 +60,12 @@ export default function Dashboard() {
       </div>
 
       <SimulatorControls mode={mode} onChange={setMode} />
+
+      {mode && sendError && (
+        <p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-sm text-rose-400">
+          Error: {sendError}
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Total output" value={`${totalKw.toFixed(2)} kW`} icon={Zap} />
