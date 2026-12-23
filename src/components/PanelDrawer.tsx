@@ -4,9 +4,12 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 import IncidentList from "@/components/IncidentList";
 import StatusBadge from "@/components/StatusBadge";
-import { mockIncidents, type Panel } from "@/lib/mock";
+import { useLive } from "@/lib/live";
+import type { Panel } from "@/lib/mock";
 
 export default function PanelDrawer({ panel, onClose }: { panel: Panel; onClose: () => void }) {
+  const { data } = useLive();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -45,7 +48,7 @@ export default function PanelDrawer({ panel, onClose }: { panel: Panel; onClose:
         </dl>
 
         <h3 className="mb-3 mt-6 font-medium">Incidents</h3>
-        <IncidentList incidents={mockIncidents.filter((i) => i.panel_id === panel.id)} />
+        <IncidentList incidents={(data?.incidents ?? []).filter((i) => i.panel_id === panel.id)} />
       </div>
     </div>
   );

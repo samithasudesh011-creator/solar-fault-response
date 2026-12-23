@@ -6,13 +6,15 @@ import IncidentList from "@/components/IncidentList";
 import PanelGrid from "@/components/PanelGrid";
 import SimulatorControls from "@/components/SimulatorControls";
 import StatCard from "@/components/StatCard";
-import { mockIncidents, mockPanels } from "@/lib/mock";
+import { useLive } from "@/lib/live";
 import { generateReadings, type Mode, type Reading } from "@/lib/simulator";
+
+const errorBox = "rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-sm text-rose-400";
 
 export default function Dashboard() {
   const [mode, setMode] = useState<Mode | null>(null);
-  const [panels, setPanels] = useState(mockPanels);
   const [sendError, setSendError] = useState<string | null>(null);
+  const { data, error } = useLive();
 
   useEffect(() => {
     if (!mode) return;
@@ -21,8 +23,6 @@ export default function Dashboard() {
 
     const send = async () => {
       const readings: Reading[] = generateReadings(mode, tick++);
-      setPanels((prev) => prev.map((p) => ({ ...p, watts: readings[p.id - 1].watts })));
-
       if (busy) return; // කලින් request එක තවම ඉවර නෑ
       busy = true;
       try {
@@ -31,8 +31,8 @@ export default function Dashboard() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ readings }),
         });
-        const data = await res.json().catch(() => null);
-        setSendError(res.ok ? null : (data?.error ?? "Could not send readings"));
+        const body = await res.json().catch(() => null);
+        setSendError(res.ok ? null : (body?.error ?? "Could not send readings"));
       } catch {
         setSendError("Could not send readings");
       } finally {
@@ -48,9 +48,11 @@ export default function Dashboard() {
     };
   }, [mode]);
 
-  const totalKw = panels.reduce((sum, p) => sum + p.watts, 0) / 1000;
+  const panels = data?.panels ?? [];
+  const incidents = data?.incidents ?? [];
+  const totalKw = panels.reduce((sum, p) => sum + Number(p.watts), 0) / 1000;
   const faults = panels.filter((p) => p.status === "fault").length;
-  const pending = mockIncidents.filter((i) => i.status === "pending").length;
+  const pending = incidents.filter((i) => i.status === "pending").length;
 
   return (
     <section className="space-y-6">
@@ -61,28 +63,31 @@ export default function Dashboard() {
 
       <SimulatorControls mode={mode} onChange={setMode} />
 
-      {mode && sendError && (
-        <p role="alert" className="rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-sm text-rose-400">
-          Error: {sendError}
-        </p>
+      {mode && sendError && <p role="alert" className={errorBox}>Error: {sendError}</p>}
+      {error && <p role="alert" className={errorBox}>Error: {error}</p>}
+
+      {!data ? (
+        !error && <p className="text-sm text-slate-400">Loading...</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatCard label="Total output" value={`${totalKw.toFixed(2)} kW`} icon={Zap} />
+            <StatCard label="Healthy" value={String(panels.length - faults)} icon={CircleCheck} tone="text-emerald-400" />
+            <StatCard label="Faults" value={String(faults)} icon={TriangleAlert} tone="text-rose-400" />
+            <StatCard label="Pending approval" value={String(pending)} icon={Clock} tone="text-amber-400" />
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+            <h2 className="mb-3 font-semibold">Panel array</h2>
+            <PanelGrid panels={panels} />
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+            <h2 className="mb-3 font-semibold">Incidents</h2>
+            <IncidentList incidents={incidents} />
+          </div>
+        </>
       )}
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Total output" value={`${totalKw.toFixed(2)} kW`} icon={Zap} />
-        <StatCard label="Healthy" value={String(panels.length - faults)} icon={CircleCheck} tone="text-emerald-400" />
-        <StatCard label="Faults" value={String(faults)} icon={TriangleAlert} tone="text-rose-400" />
-        <StatCard label="Pending approval" value={String(pending)} icon={Clock} tone="text-amber-400" />
-      </div>
-
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-        <h2 className="mb-3 font-semibold">Panel array</h2>
-        <PanelGrid panels={panels} />
-      </div>
-
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-        <h2 className="mb-3 font-semibold">Incidents</h2>
-        <IncidentList incidents={mockIncidents} />
-      </div>
     </section>
   );
 }

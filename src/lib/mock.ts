@@ -8,22 +8,19 @@ export type Panel = {
   status: PanelStatus;
 };
 
-export const mockPanels: Panel[] = Array.from({ length: 24 }, (_, i) => ({
-  id: i + 1,
-  row_no: Math.floor(i / 6),
-  col_no: i % 6,
-  watts: 296 + ((i * 7) % 15),
-  status: "ok" as PanelStatus,
-}));
-
 export type Incident = {
   id: number;
   panel_id: number;
-  cause: string;
-  action: string;
-  severity: "low" | "medium" | "high";
+  cause: string | null;
+  action: string | null;
+  severity: "low" | "medium" | "high" | null;
   status: "pending" | "approved" | "rejected" | "resolved";
-  created: string;
+  created_at: string;
 };
 
-export const mockIncidents: Incident[] = [];
+export type IncidentEvent = {
+  id: number;
+  incident_id: number;
+  message: string;
+  created_at: string;
+};
