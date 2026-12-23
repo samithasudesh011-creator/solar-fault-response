@@ -1,4 +1,4 @@
-export async function POST(request: Request) {
+﻿export async function POST(request: Request) {
   const url = process.env.N8N_READINGS_URL;
   const secret = process.env.N8N_SECRET;
   if (!url || !secret) {
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": secret },
       body: JSON.stringify({ readings: body.readings }),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(30000),
     });
     if (!res.ok) {
       return Response.json({ error: "Workflow failed" }, { status: 502 });
@@ -25,3 +25,4 @@ export async function POST(request: Request) {
     return Response.json({ error: "n8n is not reachable" }, { status: 502 });
   }
 }
+

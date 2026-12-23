@@ -1,15 +1,7 @@
-{
+﻿{
   "name": "WF2 Approval",
   "nodes": [
     {
-      "id": "9970fe70-3332-4f3e-a348-254b69871330",
-      "name": "Webhook",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        0,
-        0
-      ],
       "parameters": {
         "httpMethod": "POST",
         "path": "approve",
@@ -17,17 +9,23 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "webhookId": "eb218fd1-7e83-4673-ad39-e7d17108e916"
+      "id": "b9ae62f1-360f-4a8a-8324-319d6a3e2b7b",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        208
+      ],
+      "webhookId": "ea54a666-2666-4eb6-8d51-97206fd543ad",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tarKu4AYTBpOO0o4",
+          "name": "Header Auth account 2"
+        }
+      }
     },
     {
-      "id": "30b381ec-f689-4ef0-bbbd-2345004f7d3c",
-      "name": "Config",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        220,
-        0
-      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -40,17 +38,17 @@
           ]
         },
         "options": {}
-      }
+      },
+      "id": "1620b963-8c34-4568-b86a-d36f2f8129f4",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        208
+      ]
     },
     {
-      "id": "c67950fd-7cc4-4df1-ace7-c7fa304a2d22",
-      "name": "Update incident",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        440,
-        0
-      ],
       "parameters": {
         "method": "PATCH",
         "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/incidents?id=eq.{{ Number($('Webhook').first().json.body.incident_id) }}&status=eq.pending",
@@ -70,21 +68,28 @@
         "jsonBody": "={{ JSON.stringify({ status: $('Webhook').first().json.body.decision, decided_at: new Date().toISOString() }) }}",
         "options": {}
       },
-      "alwaysOutputData": true
+      "id": "356f4b9e-26e9-4f79-a3fd-a889262dd94a",
+      "name": "Update incident",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        208
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
+      }
     },
     {
-      "id": "d414b8e2-f14f-424e-8783-5933593661c5",
-      "name": "Changed?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        660,
-        0
-      ],
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
+            "leftValue": "",
             "typeValidation": "loose",
             "version": 2
           },
@@ -104,17 +109,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      }
+      },
+      "id": "14c219f5-4f24-4e48-93e7-2fd1e19b4a3e",
+      "name": "Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        208
+      ]
     },
     {
-      "id": "7e5b51f2-86b4-4d7d-a355-10f6935297a3",
-      "name": "Log event",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        880,
-        -100
-      ],
       "parameters": {
         "method": "POST",
         "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/events",
@@ -133,21 +138,28 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ incident_id: $json.id, message: 'Panel ' + $json.panel_id + ' incident ' + $json.status }) }}",
         "options": {}
+      },
+      "id": "8c9bca22-c4d9-49e3-8ca4-a46f98f9b02d",
+      "name": "Log event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        96
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
       }
     },
     {
-      "id": "ec7b9718-01a7-4d0f-8ac1-95e81c9f46f2",
-      "name": "Rejected?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1100,
-        -100
-      ],
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
+            "leftValue": "",
             "typeValidation": "loose",
             "version": 2
           },
@@ -166,17 +178,17 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      }
+      },
+      "id": "9e6fd509-1d2a-4b54-a462-1619b8428b46",
+      "name": "Rejected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        96
+      ]
     },
     {
-      "id": "dde69cad-c8ed-4e1a-841c-f61eebff9257",
-      "name": "Reset panel",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1320,
-        -200
-      ],
       "parameters": {
         "method": "PATCH",
         "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/panels?id=eq.{{ $('Update incident').first().json.panel_id }}",
@@ -195,43 +207,84 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ status: \"ok\", low_count: 0 }) }}",
         "options": {}
+      },
+      "id": "fa0ed3c0-b259-4eb3-815f-70892a0e86cc",
+      "name": "Reset panel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
       }
     },
     {
-      "id": "dbc2c709-9885-4c8a-926c-a7cea584f4d3",
-      "name": "Respond OK",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
-      "position": [
-        1540,
-        -100
-      ],
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {
           "responseCode": 200
         }
-      }
-    },
-    {
-      "id": "55a6b7a4-5020-4298-971b-84bf4254fd75",
-      "name": "Respond conflict",
+      },
+      "id": "7fefd96c-7e20-490e-9350-b06f14a657e2",
+      "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        880,
-        120
-      ],
+        1536,
+        96
+      ]
+    },
+    {
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: false, error: \"Already decided\" }) }}",
         "options": {
           "responseCode": 409
         }
-      }
+      },
+      "id": "573d2cfc-23ae-4af1-b262-aaed0f03e9df",
+      "name": "Respond conflict",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PUT_CHAT_ID_HERE",
+        "text": "={{ 'Technician job: Panel ' + $('Update incident').first().json.panel_id + ' (' + $('Update incident').first().json.severity + ')\\nCheck: ' + String($('Update incident').first().json.action).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        336
+      ],
+      "id": "b02319b1-aa7d-4137-b513-5f6281d2b4a1",
+      "name": "Send a text message",
+      "webhookId": "ba9f8507-e8dd-4aa8-82fb-40d43a940fcf",
+      "credentials": {
+        "telegramApi": {
+          "id": "PvVR9ANBkIiK1Yql",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -306,7 +359,7 @@
         ],
         [
           {
-            "node": "Respond OK",
+            "node": "Send a text message",
             "type": "main",
             "index": 0
           }
@@ -323,9 +376,36 @@
           }
         ]
       ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond conflict": {
+      "main": [
+        []
+      ]
     }
   },
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "84e23528-028e-4064-a0df-38b4ebca4722",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3a1f112abadc079b7c7b79d408db7f8d10c2dd0c7f08032b5429fed6f716fb7d"
+  },
+  "nodeGroups": [],
+  "id": "9lv87SS75rRHdJS0",
+  "tags": []
 }
