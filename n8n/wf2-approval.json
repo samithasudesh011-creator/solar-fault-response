@@ -51,7 +51,7 @@
     {
       "parameters": {
         "method": "PATCH",
-        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/incidents?id=eq.{{ Number($('Webhook').first().json.body.incident_id) }}&status=eq.pending",
+        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/incidents?id=eq.{{ Number($('Webhook').first().json.body.incident_id) }}&status=eq.{{ $('Webhook').first().json.body.decision === 'resolved' ? 'approved' : 'pending' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
         "sendHeaders": true,
@@ -163,18 +163,18 @@
             "typeValidation": "loose",
             "version": 2
           },
-          "combinator": "and",
           "conditions": [
             {
               "id": "44f2109a-ed9d-478c-9b8f-2017a63487e2",
               "leftValue": "={{ $('Webhook').first().json.body.decision }}",
-              "rightValue": "rejected",
+              "rightValue": "approved",
               "operator": {
                 "type": "string",
-                "operation": "equals"
+                "operation": "notEquals"
               }
             }
-          ]
+          ],
+          "combinator": "and"
         },
         "looseTypeValidation": true,
         "options": {}
@@ -398,9 +398,14 @@
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "5TIhd3cwWTIUCbw2",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "redactCallerExecutions": true
   },
-  "versionId": "84e23528-028e-4064-a0df-38b4ebca4722",
+  "versionId": "ce8b8ae6-3587-4faf-a788-7fe533814e55",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3a1f112abadc079b7c7b79d408db7f8d10c2dd0c7f08032b5429fed6f716fb7d"

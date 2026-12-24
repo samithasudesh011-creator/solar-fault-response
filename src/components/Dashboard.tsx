@@ -17,6 +17,12 @@ export default function Dashboard() {
   const { data, error } = useLive();
 
   useEffect(() => {
+    const onRepaired = () => setMode((m) => (m ? "normal" : m));
+    window.addEventListener("panel-repaired", onRepaired);
+    return () => window.removeEventListener("panel-repaired", onRepaired);
+  }, []);
+
+  useEffect(() => {
     if (!mode) return;
     let tick = 0;
     let busy = false;

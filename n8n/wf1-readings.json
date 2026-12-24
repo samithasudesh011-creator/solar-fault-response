@@ -515,7 +515,12 @@
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "5TIhd3cwWTIUCbw2",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "redactCallerExecutions": true
   },
   "versionId": "4242bbd5-c61b-45fd-b018-baace7fa9963",
   "meta": {

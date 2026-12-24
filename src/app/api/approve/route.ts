@@ -7,7 +7,7 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => null);
   const { incident_id, decision } = body ?? {};
-  if (!Number.isInteger(incident_id) || !["approved", "rejected"].includes(decision)) {
+  if (!Number.isInteger(incident_id) || !["approved", "rejected", "resolved"].includes(decision)) {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 

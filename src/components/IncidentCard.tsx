@@ -15,7 +15,7 @@ export default function IncidentCard({ incident }: { incident: Incident }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const decide = async (decision: "approved" | "rejected") => {
+  const decide = async (decision: "approved" | "rejected" | "resolved") => {
     setBusy(true);
     setError(null);
     try {
@@ -24,7 +24,11 @@ export default function IncidentCard({ incident }: { incident: Incident }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ incident_id: incident.id, decision }),
       });
-      if (res.ok) return; // ඊළඟ poll එකෙන් buttons අයින් වෙනවා
+      if (res.ok) {
+        // repair වුණාම simulator එකේ දෝෂයත් නවත්වනවා
+        if (decision === "resolved") window.dispatchEvent(new Event("panel-repaired"));
+        return; // ඊළඟ poll එකෙන් buttons අයින් වෙනවා
+      }
       const body = await res.json().catch(() => null);
       setError(body?.error ?? "Could not save the decision");
     } catch {
@@ -60,6 +64,12 @@ export default function IncidentCard({ incident }: { incident: Incident }) {
             Reject
           </button>
         </div>
+      )}
+      {incident.status === "approved" && (
+        <button type="button" disabled={busy} onClick={() => decide("resolved")}
+          className="mt-3 cursor-pointer rounded-lg border border-emerald-400/40 px-3 py-1.5 text-sm text-emerald-400 hover:bg-emerald-400/10 disabled:opacity-40">
+          Mark repaired
+        </button>
       )}
       {error && <p role="alert" className="mt-2 text-sm text-rose-400">Error: {error}</p>}
     </article>
