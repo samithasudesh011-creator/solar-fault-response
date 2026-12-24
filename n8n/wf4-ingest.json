@@ -1,0 +1,294 @@
+{
+  "name": "WF4 Ingest",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Upload maintenance manual",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "manual",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".md,.txt",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "90d9cc37-d68a-4cb0-abdd-21835d04e51a",
+      "name": "Upload manual",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "de481ead-9838-4e85-9e25-d89deb842e60"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "manual",
+        "options": {}
+      },
+      "id": "d64f516f-abf1-4be6-8c33-aab06546c1d5",
+      "name": "Read file",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "supabaseUrl",
+              "type": "string",
+              "value": "https://jhbuumjryxfeyvzjhvmi.supabase.co"
+            },
+            {
+              "id": "e",
+              "name": "embeddingModel",
+              "type": "string",
+              "value": "gemini-embedding-2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "79605930-de7c-418e-b0a0-75fe3248f86f",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $('Read file').first().json.data.replace(/\\r/g, '');\nconst parts = text.split(/^## /m).slice(1);\nif (!parts.length) throw new Error('No ## sections found');\nreturn parts.map(part => {\n  const [title, ...rest] = part.split('\\n');\n  const section = title.trim();\n  const content = rest.join('\\n').trim();\n  return { json: { section, content } };\n});"
+      },
+      "id": "bd558ff8-f47c-4fb0-b9a2-ba3396cc1405",
+      "name": "Split sections",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Config').first().json.embeddingModel }}:embedContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: { parts: [{ text: 'title: ' + $json.section + ' | text: ' + $json.content }] } }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "3153d60f-78a5-4eb4-abcd-c7424ea5e01c",
+      "name": "Embed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HzeBY02YuAIBK10Y",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const sections = $('Split sections').all();\nconst rows = $input.all().map((item, i) => {\n  const values = item.json.embedding?.values;\n  if (!values) throw new Error('No embedding returned');\n  const { section, content } = sections[i].json;\n  return { content, metadata: { section }, embedding: JSON.stringify(values) };\n});\nreturn [{ json: { rows } }];"
+      },
+      "id": "42f4e193-f8ec-45aa-b581-9100427a35aa",
+      "name": "Build rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/documents?id=gt.0",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "030add62-041b-4020-9db7-528dca1fd993",
+      "name": "Delete old",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        0
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/documents",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Build rows').first().json.rows) }}",
+        "options": {}
+      },
+      "id": "ca8b4b01-f5e2-4440-9b49-4c78d1285858",
+      "name": "Insert rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1536,
+        0
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Upload manual": {
+      "main": [
+        [
+          {
+            "node": "Read file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read file": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Split sections",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split sections": {
+      "main": [
+        [
+          {
+            "node": "Embed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed": {
+      "main": [
+        [
+          {
+            "node": "Build rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build rows": {
+      "main": [
+        [
+          {
+            "node": "Delete old",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete old": {
+      "main": [
+        [
+          {
+            "node": "Insert rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e5d3bde9-b319-4cf3-902b-6ebe929f99f6",
+  "meta": {
+    "instanceId": "3a1f112abadc079b7c7b79d408db7f8d10c2dd0c7f08032b5429fed6f716fb7d"
+  },
+  "nodeGroups": [],
+  "id": "3IwJ2Tmz1WpN9CXN",
+  "tags": []
+}

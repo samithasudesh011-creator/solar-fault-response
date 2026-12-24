@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import type { Incident } from "@/lib/mock";
@@ -11,7 +11,7 @@ const status = {
   resolved: "bg-emerald-400/10 text-emerald-400",
 };
 
-export default function IncidentCard({ incident }: { incident: Incident }) {
+export default function IncidentCard({ incident }: { incident: Incident & { steps?: string | null; source?: string | null } }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,6 +47,13 @@ export default function IncidentCard({ incident }: { incident: Incident }) {
       </div>
       <p className="mt-2 text-sm text-slate-300">{incident.cause ?? "Low output detected"}</p>
       {incident.action && <p className="mt-1 text-sm text-slate-400">Action: {incident.action}</p>}
+      {incident.steps && (
+        <details className="mt-3 rounded-lg border border-slate-800 bg-slate-900 p-3">
+          <summary className="cursor-pointer text-sm font-medium text-amber-400">Repair steps</summary>
+          <p className="mt-2 whitespace-pre-line text-sm text-slate-300">{incident.steps}</p>
+          {incident.source && <p className="mt-2 text-xs text-slate-500">Source: {incident.source}</p>}
+        </details>
+      )}
       <p className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
         {incident.severity && (
           <span className={`capitalize ${severity[incident.severity]}`}>{incident.severity} severity</span>
