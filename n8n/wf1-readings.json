@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T18:12:23.500Z",
+  "updatedAt": "2026-12-24T19:18:52.840Z",
   "createdAt": "2026-12-24T15:09:40.483Z",
   "id": "JwWEE1Ap0uxGRJPP",
   "name": "WF1 Readings (RAG)",
@@ -126,7 +126,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const readings = $('Webhook').first().json.body?.readings;\nif (!Array.isArray(readings) || readings.length !== 24) throw new Error('Expected 24 readings');\n\nconst panels = $('Get panels').all().map(i => i.json);\nconst open = new Set($input.all().map(i => i.json.panel_id).filter(Boolean));\nconst watts = new Map(readings.map(r => [r.panel_id, Number(r.watts)]));\nif (panels.some(p => !Number.isFinite(watts.get(p.id)))) throw new Error('Bad reading');\n\nconst sorted = [...watts.values()].sort((a, b) => a - b);\nconst median = (sorted[11] + sorted[12]) / 2;\n\nconst updates = [];\nconst incidents = [];\nfor (const p of panels) {\n  const w = watts.get(p.id);\n  const ratio = median >= 80 ? w / median : null;   // cloud / night: no fault check\n  const low = ratio !== null && ratio < 0.7 ? p.low_count + 1 : 0;\n  const isNew = low >= 3 && !open.has(p.id);\n  updates.push({ id: p.id, row_no: p.row_no, col_no: p.col_no, watts: w, low_count: low,\n    status: open.has(p.id) || low >= 3 ? 'fault' : 'ok' });\n  if (isNew) incidents.push({\n    panel_id: p.id,\n    ratio: Math.round(ratio * 100) / 100,\n    cause: 'Output is below 70% of the array median',\n    action: 'Inspect the panel',\n    severity: ratio < 0.1 ? 'high' : 'medium',\n  });\n}\nreturn [{ json: { median, panels: updates, incidents } }];"
+        "jsCode": "const readings = $('Webhook').first().json.body?.readings;\nif (!Array.isArray(readings) || readings.length !== 24) throw new Error('Expected 24 readings');\n\nconst panels = $('Get panels').all().map(i => i.json);\nconst open = new Set($input.all().map(i => i.json.panel_id).filter(Boolean));\nconst watts = new Map(readings.map(r => [r.panel_id, Number(r.watts)]));\nif (panels.some(p => !Number.isFinite(watts.get(p.id)))) throw new Error('Bad reading');\n\nconst sorted = [...watts.values()].sort((a, b) => a - b);\nconst median = (sorted[11] + sorted[12]) / 2;\n\nconst updates = [];\nconst incidents = [];\nfor (const p of panels) {\n  const w = watts.get(p.id);\n  const ratio = median >= 80 ? w / median : null;   // cloud / night: no fault check\n  const low = ratio !== null && ratio < 0.7 ? p.low_count + 1 : 0;\n  const isNew = low === 3 && !open.has(p.id);   // only when the fault starts\n  updates.push({ id: p.id, row_no: p.row_no, col_no: p.col_no, watts: w, low_count: low,\n    status: open.has(p.id) || low >= 3 ? 'fault' : 'ok' });\n  if (isNew) incidents.push({\n    panel_id: p.id,\n    ratio: Math.round(ratio * 100) / 100,\n    cause: 'Output is below 70% of the array median',\n    action: 'Inspect the panel',\n    severity: ratio < 0.1 ? 'high' : 'medium',\n  });\n}\nreturn [{ json: { median, panels: updates, incidents } }];"
       },
       "name": "Detect",
       "type": "n8n-nodes-base.code",
@@ -655,9 +655,9 @@
   "meta": null,
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "6dbdcd42-7436-4c86-9463-1678740b05fd",
-  "activeVersionId": "6dbdcd42-7436-4c86-9463-1678740b05fd",
-  "versionCounter": 3,
+  "versionId": "34e5d4ae-661f-4f8d-bbbe-c6a92abbeaec",
+  "activeVersionId": "34e5d4ae-661f-4f8d-bbbe-c6a92abbeaec",
+  "versionCounter": 5,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
@@ -682,7 +682,7 @@
     }
   ],
   "versionMetadata": {
-    "name": "Version 6dbdcd42",
+    "name": "Version 34e5d4ae",
     "description": ""
   }
 }
