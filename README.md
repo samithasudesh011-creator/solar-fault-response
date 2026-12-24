@@ -102,7 +102,7 @@ Open http://localhost:3000.
 
 ## Screenshots
 
-![Overview with a fault](docs/screenshots/overview.png)
+![Overview with a fault](docs/screenshots/dashboard.png)
 ![Incident with repair steps](docs/screenshots/incident.png)
 ![Manual Assistant](docs/screenshots/manual.png)
 
