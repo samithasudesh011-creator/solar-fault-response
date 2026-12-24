@@ -1,5 +1,11 @@
-﻿{
-  "name": "WF1 Readings (AI)",
+{
+  "updatedAt": "2026-12-24T18:12:23.500Z",
+  "createdAt": "2026-12-24T15:09:40.483Z",
+  "id": "JwWEE1Ap0uxGRJPP",
+  "name": "WF1 Readings (RAG)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -16,8 +22,8 @@
         0,
         160
       ],
-      "id": "3cee880e-3638-40c8-aa0c-5a3a8d67eb6b",
-      "webhookId": "c8fcffff-59dd-4880-a03f-54c778fde035",
+      "id": "ed25e79c-1a60-4f9e-91a0-d104ed835faf",
+      "webhookId": "1697de12-42dd-4e5d-bd84-dec17e2cf2b8",
       "credentials": {
         "httpHeaderAuth": {
           "id": "tarKu4AYTBpOO0o4",
@@ -46,6 +52,12 @@
               "name": "managerChatId",
               "type": "string",
               "value": "PUT_CHAT_ID_HERE"
+            },
+            {
+              "id": "e",
+              "name": "embeddingModel",
+              "type": "string",
+              "value": "gemini-embedding-2"
             }
           ]
         },
@@ -58,7 +70,7 @@
         208,
         160
       ],
-      "id": "621a946f-e29e-4f4c-abad-7ff2c4ebc921"
+      "id": "64efad8d-6623-425f-b7e7-442b7f13c337"
     },
     {
       "parameters": {
@@ -74,7 +86,10 @@
         400,
         160
       ],
-      "id": "6a084f71-9509-41fe-b386-1bffebc3e48c",
+      "id": "e05efaeb-8dbc-4289-8946-ae601f9f7b2b",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
       "credentials": {
         "supabaseApi": {
           "id": "B67juRpLPguDnK9Y",
@@ -96,9 +111,12 @@
         608,
         160
       ],
-      "id": "cadddc72-32a7-4d1e-982c-069542a06385",
+      "id": "6bd55d47-3800-4e81-ac88-03d17f24985e",
       "executeOnce": true,
       "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
       "credentials": {
         "supabaseApi": {
           "id": "B67juRpLPguDnK9Y",
@@ -117,7 +135,7 @@
         800,
         160
       ],
-      "id": "e81f6e95-83a2-4342-912a-3b08267c92f8"
+      "id": "e2aa394d-6525-4577-ab70-5b9988a38096"
     },
     {
       "parameters": {
@@ -146,7 +164,7 @@
         1008,
         160
       ],
-      "id": "cc6ba896-6572-4903-94ad-36c1505496ad",
+      "id": "1defa6fd-f8f3-4142-9bd8-5a567d31fcbd",
       "alwaysOutputData": true,
       "credentials": {
         "supabaseApi": {
@@ -186,7 +204,7 @@
         1200,
         160
       ],
-      "id": "f27c2c2a-518b-43dc-aaae-49106b2433eb"
+      "id": "f3a693c9-e080-4da3-b00d-4048bb66e2e3"
     },
     {
       "parameters": {
@@ -212,10 +230,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2000,
+        2608,
         0
       ],
-      "id": "203bfa2f-99d9-4793-84fc-6a45286278bb",
+      "id": "ea0e89f5-e1a1-49f5-b531-04eeb8dfc07a",
       "credentials": {
         "supabaseApi": {
           "id": "B67juRpLPguDnK9Y",
@@ -247,10 +265,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2208,
+        2800,
         0
       ],
-      "id": "2df91e2c-f90c-4f13-a09c-195b0bfb480c",
+      "id": "947e15c1-669d-4135-b42a-bcf1419f6ef7",
       "executeOnce": true,
       "alwaysOutputData": true,
       "credentials": {
@@ -270,16 +288,16 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        2608,
+        3200,
         160
       ],
-      "id": "38917587-768d-44f6-9fe0-79f6aa64e566"
+      "id": "f4b969bc-455b-4757-a8ae-135ad04f563f"
     },
     {
       "parameters": {
-        "jsCode": "const { panels, incidents, median } = $('Detect').first().json;\nconst ratio = p => Math.round((p.watts / median) * 100) / 100;\nreturn incidents.map(inc => {\n  const me = panels.find(p => p.id === inc.panel_id);\n  const near = panels\n    .filter(p => Math.abs(p.row_no - me.row_no) + Math.abs(p.col_no - me.col_no) === 1)\n        .map(p => `panel ${p.id} = ${ratio(p)}`);\n  const prompt = `You assist a solar maintenance team. Data is simulated.\nPanel ${inc.panel_id}, ratio to array median: ${inc.ratio}, neighbours' ratios: ${near.join(', ')}.\nReturn only JSON: {\"cause\": \"...\", \"action\": \"...\", \"severity\": \"low|medium|high\"}\nThe cause is a likely guess, not a diagnosis. Keep each field under 25 words.`;\n  return { json: { panel_id: inc.panel_id, ratio: inc.ratio, prompt } };\n});"
+        "jsCode": "const { panels, incidents, median } = $('Detect').first().json;\nconst ratio = p => Math.round((p.watts / median) * 100) / 100;\nreturn incidents.map(inc => {\n  const me = panels.find(p => p.id === inc.panel_id);\n  const near = panels.filter(p => Math.abs(p.row_no - me.row_no) + Math.abs(p.col_no - me.col_no) === 1);\n  const list = near.map(p => `panel ${p.id} = ${ratio(p)}`).join(', ');\n  const lowIds = near.filter(p => p.watts / median < 0.7).map(p => p.id);\n  const fact = lowIds.length\n    ? `Neighbour panels also below 0.7: ${lowIds.join(', ')}. Do not say the neighbours are normal. Consider a shared cause.`\n    : 'No neighbour panel is below 0.7.';\n  const prompt = `You assist a solar maintenance team. Data is simulated.\nPanel ${inc.panel_id}, ratio to array median: ${inc.ratio}, neighbours' ratios: ${list}.\n${fact}\nReturn only JSON: {\"cause\": \"...\", \"action\": \"...\", \"severity\": \"low|medium|high\", \"steps\": \"...\", \"source\": \"section name\"}\nThe cause is a likely guess, not a diagnosis. Keep cause and action under 25 words.`;\n  return { json: { panel_id: inc.panel_id, ratio: inc.ratio, prompt } };\n});"
       },
-      "id": "f80871ec-7f61-4f57-8328-b0793320e7d4",
+      "id": "30dd2b4a-7e68-4052-9059-1d4959b9d21e",
       "name": "Build prompts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -301,12 +319,12 @@
           "timeout": 15000
         }
       },
-      "id": "4e0e1114-34b4-485a-b3bd-2b339a069ad4",
+      "id": "0f0d827f-6ccf-44c1-81b1-d5eb6ec75ee8",
       "name": "Gemini",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1600,
+        2208,
         0
       ],
       "credentials": {
@@ -319,14 +337,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const inputs = $('Build prompts').all();\nconst rows = $input.all().map((item, i) => {\n  const { panel_id, ratio } = inputs[i].json;\n  let ai = { cause: 'Needs manual inspection', action: 'Inspect the panel', severity: 'medium' };\n  try {\n    const text = item.json.candidates[0].content.parts.map(p => p.text || '').join('');\n    const out = JSON.parse(text.replace(/```json|```/g, '').trim());\n    if (out.cause && out.action && ['low', 'medium', 'high'].includes(out.severity)) {\n      ai = { cause: String(out.cause).slice(0, 300), action: String(out.action).slice(0, 300), severity: out.severity };\n    }\n  } catch (e) {}\n  return { panel_id, ratio, ...ai };\n});\nreturn [{ json: { rows } }];"
+        "jsCode": "const inputs = $('Build prompts').all();\nconst rows = $input.all().map((item, i) => {\n  const { panel_id, ratio } = inputs[i].json;\n  const { sections } = $('Add context').all()[i].json;\n  let manual = { steps: null, source: null };\n  let ai = { cause: 'Needs manual inspection', action: 'Inspect the panel', severity: 'medium' };\n  try {\n    const text = item.json.candidates[0].content.parts.map(p => p.text || '').join('');\n    const out = JSON.parse(text.replace(/```json|```/g, '').trim());\n    if (out.cause && out.action && ['low', 'medium', 'high'].includes(out.severity)) {\n      ai = { cause: String(out.cause).slice(0, 300), action: String(out.action).slice(0, 300), severity: out.severity };\n    }\n    const source = String(out.source || '').replace(/[\\[\\]]/g, '');\n    const steps = Array.isArray(out.steps) ? out.steps.join('\\n') : String(out.steps || '');\n    if (steps && sections.includes(source)) manual = { steps: steps.slice(0, 1500), source };\n  } catch (e) {}\n  return { panel_id, ratio, ...ai, ...manual };\n});\nreturn [{ json: { rows } }];"
       },
-      "id": "7a50e361-7e4d-4c80-a833-30c93eb4c3ad",
+      "id": "2b4f6f8d-be55-4b7e-80c8-d13fb82d01a6",
       "name": "Parse AI",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1808,
+        2400,
         0
       ]
     },
@@ -339,16 +357,16 @@
           "parse_mode": "HTML"
         }
       },
-      "id": "264bd85b-37a0-4ad5-a61a-ffd0bf0805c7",
+      "id": "34f07355-c2b1-46e8-b232-494a408a2975",
       "name": "Telegram manager",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2400,
+        3008,
         0
       ],
       "executeOnce": true,
-      "webhookId": "8aa11721-72a8-401f-b64a-5fff69c310e9",
+      "webhookId": "3b6f5927-b3b9-4bed-9f59-fde649ed0164",
       "credentials": {
         "telegramApi": {
           "id": "PvVR9ANBkIiK1Yql",
@@ -356,9 +374,90 @@
         }
       },
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Config').first().json.embeddingModel }}:embedContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: { parts: [{ text: 'task: question answering | query: ' + ($json.ratio < 0.1 ? 'Dead panel with no output. What should a technician check and do safely?' : 'Panel output is low because of possible shade or dust. What should a technician check and do safely?') }] } }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "4e3fee5a-0485-4473-a0d9-aaab78e8915b",
+      "name": "Embed fault",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HzeBY02YuAIBK10Y",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/rpc/match_documents",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query_embedding: JSON.stringify($json.embedding?.values ?? []), match_count: 3 }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "f7a0a54e-a258-435c-b3cd-f14ca6b6d953",
+      "name": "Search manual",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1808,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Build prompts').all();\nconst found = $input.all();\nreturn base.map((b, i) => {\n  const body = found[i]?.json.body;\n  const docs = (Array.isArray(body) ? body : []).filter(d => d.content);\n  const sections = docs.map(d => d.metadata.section);\n  const context = docs.map(d => `[${d.metadata.section}]\\n${d.content}`).join('\\n\\n');\n  const prompt = `${b.json.prompt}\nFor \"steps\": use only the manual extracts below, at most 5 short numbered steps, including safety. \"source\" is the one section name used most. If the extracts do not cover this fault, set both to \"\".\n\nManual extracts:\n${context}`;\n  return { json: { panel_id: b.json.panel_id, ratio: b.json.ratio, prompt, sections } };\n});"
+      },
+      "id": "9ad6ce63-0cef-4800-b27a-baa3227a8fb5",
+      "name": "Add context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ]
     }
   ],
-  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -470,7 +569,7 @@
       "main": [
         [
           {
-            "node": "Gemini",
+            "node": "Embed fault",
             "type": "main",
             "index": 0
           }
@@ -509,25 +608,81 @@
           }
         ]
       ]
+    },
+    "Embed fault": {
+      "main": [
+        [
+          {
+            "node": "Search manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search manual": {
+      "main": [
+        [
+          {
+            "node": "Add context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add context": {
+      "main": [
+        [
+          {
+            "node": "Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": true,
     "timeSavedMode": "fixed",
     "errorWorkflow": "5TIhd3cwWTIUCbw2",
-    "callerPolicy": "workflowsFromSameOwner",
-    "executionTimeout": -1,
-    "redactCallerExecutions": true
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "4242bbd5-c61b-45fd-b018-baace7fa9963",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "3a1f112abadc079b7c7b79d408db7f8d10c2dd0c7f08032b5429fed6f716fb7d"
-  },
+  "staticData": null,
+  "meta": null,
   "nodeGroups": [],
-  "id": "ClmOmeqxmstcCCCd",
-  "tags": []
+  "pinData": {},
+  "versionId": "6dbdcd42-7436-4c86-9463-1678740b05fd",
+  "activeVersionId": "6dbdcd42-7436-4c86-9463-1678740b05fd",
+  "versionCounter": 3,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-24T15:09:40.489Z",
+      "createdAt": "2026-12-24T15:09:40.489Z",
+      "role": "workflow:owner",
+      "workflowId": "JwWEE1Ap0uxGRJPP",
+      "projectId": "RwgM7BeMyfDfJ3yh",
+      "project": {
+        "updatedAt": "2026-12-23T19:23:27.888Z",
+        "createdAt": "2026-12-23T19:21:16.025Z",
+        "id": "RwgM7BeMyfDfJ3yh",
+        "name": "Samitha redacted <redacted>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "e06732cf-e461-451c-be83-14da86b2e42c"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 6dbdcd42",
+    "description": ""
+  }
 }
