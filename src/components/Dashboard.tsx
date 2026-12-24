@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CircleCheck, Clock, TriangleAlert, Zap } from "lucide-react";
 import IncidentList from "@/components/IncidentList";
-import PanelGrid from "@/components/PanelGrid";
+import PanelView from "@/components/PanelView";
 import SimulatorControls from "@/components/SimulatorControls";
 import StatCard from "@/components/StatCard";
 import { useLive } from "@/lib/live";
@@ -78,8 +78,7 @@ export default function Dashboard() {
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-            <h2 className="mb-3 font-semibold">Panel array</h2>
-            <PanelGrid panels={panels} />
+            <PanelView panels={panels} />
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
