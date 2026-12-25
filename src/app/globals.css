@@ -1,8 +1,21 @@
 @import "tailwindcss";
 
-:root { color-scheme: dark; }
+@custom-variant dark (&:where(.dark, .dark *));
 
-body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
+@theme {
+  --color-slate-100: #0f172a; --color-slate-300: #334155; --color-slate-400: #64748b; --color-slate-500: #64748b;
+  --color-slate-800: #e2e8f0; --color-slate-900: #ffffff; --color-slate-950: #f8fafc;
+  --color-amber-400: #2563eb; --color-emerald-400: #059669; --color-rose-400: #ef4444;
 }
+:root { color-scheme: light; }
+html.dark {
+  color-scheme: dark;
+  --color-slate-100: #e5e9f0; --color-slate-300: #c3cad6; --color-slate-400: #8b95a7; --color-slate-500: #6b7588;
+  --color-slate-800: rgb(255 255 255 / 0.08); --color-slate-900: #111827; --color-slate-950: #0b0f19;
+  --color-amber-400: #38bdf8; --color-emerald-400: #10b981;
+}
+body { font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.num { font-family: var(--font-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-slate-400); }
+html.dark .bg-amber-400 { color: #06121f; }
+.toolbar { background: rgb(11 15 25 / 0.72); backdrop-filter: blur(16px); border: 1px solid rgb(255 255 255 / 0.12); }

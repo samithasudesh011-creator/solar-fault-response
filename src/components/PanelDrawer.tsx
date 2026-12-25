@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import IncidentList from "@/components/IncidentList";
 import StatusBadge from "@/components/StatusBadge";
@@ -16,8 +17,8 @@ export default function PanelDrawer({ panel, onClose }: { panel: Panel; onClose:
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={onClose}>
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/25" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -50,6 +51,7 @@ export default function PanelDrawer({ panel, onClose }: { panel: Panel; onClose:
         <h3 className="mb-3 mt-6 font-medium">Incidents</h3>
         <IncidentList incidents={(data?.incidents ?? []).filter((i) => i.panel_id === panel.id)} />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

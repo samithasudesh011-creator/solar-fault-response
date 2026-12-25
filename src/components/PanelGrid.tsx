@@ -14,7 +14,7 @@ export default function PanelGrid({ panels }: { panels: Panel[] }) {
   }
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+    <div className="grid min-h-[70vh] grid-cols-3 content-center gap-2 rounded-lg border border-slate-800 bg-slate-900 p-3 pt-16 sm:grid-cols-6">
       {panels.map((p) => (
         <button
           type="button"

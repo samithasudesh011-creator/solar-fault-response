@@ -13,22 +13,22 @@ type Props = { mode: Mode | null; onChange: (mode: Mode | null) => void };
 
 export default function SimulatorControls({ mode, onChange }: Props) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">Simulator</h2>
+    <div className="space-y-2 rounded-lg border border-slate-800 bg-slate-900 p-3">
+      <div className="flex items-baseline gap-3">
+        <h2 className="label">Simulator</h2>
         <span className="text-xs text-slate-400">{mode ? "Running, every 3s" : "Stopped"}</span>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-1">
         {modes.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             aria-pressed={mode === id}
             onClick={() => onChange(id)}
-            className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+            className={`flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors ${
               mode === id
-                ? "border-amber-400 bg-amber-400/10 text-amber-400"
-                : "border-slate-800 text-slate-300 hover:bg-slate-800"
+                ? "bg-amber-400 font-semibold text-slate-950 shadow"
+                : "border border-slate-800 bg-slate-900 text-slate-100 shadow-sm hover:border-amber-400"
             }`}
           >
             <Icon size={16} />
@@ -39,7 +39,7 @@ export default function SimulatorControls({ mode, onChange }: Props) {
           type="button"
           disabled={!mode}
           onClick={() => onChange(null)}
-          className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-800 px-3 py-2 text-sm text-rose-400 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Square size={16} />
           Stop

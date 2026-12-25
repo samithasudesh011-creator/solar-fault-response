@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import Sidebar from "@/components/Sidebar";
-import Header from "@/components/Header";
+
 import { LiveProvider } from "@/lib/live";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Solar Fault Response",
@@ -14,14 +15,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={geist.variable}>
+    <html lang="en" className={`dark ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-slate-950 text-slate-100">
         <LiveProvider>
-          <div className="flex min-h-screen flex-col md:flex-row">
+          <div className="flex min-h-screen flex-col">
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col">
-              <Header />
-              <main className="flex-1 p-4 md:p-8">{children}</main>
+                <main className="flex-1 p-3 md:p-4">{children}</main>
             </div>
           </div>
         </LiveProvider>
