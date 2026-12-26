@@ -77,7 +77,7 @@ export default function InstallPrompt() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-3 right-3 z-50 rounded-full bg-sky-400 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg"
+        className="rounded-md border border-sky-400/40 px-3 py-1.5 text-xs font-medium text-sky-400"
       >
         Install app
       </button>

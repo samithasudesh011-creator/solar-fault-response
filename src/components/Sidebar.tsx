@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sun } from "lucide-react";
 import Header from "@/components/Header";
+import InstallPrompt from "@/components/InstallPrompt";
 
 const links = [
   { href: "/", label: "Overview" },
@@ -27,7 +28,8 @@ export default function Sidebar() {
           </Link>
         ))}
       </nav>
-      <div className="ml-auto py-2">
+      <div className="ml-auto flex items-center gap-2 py-2">
+        <InstallPrompt />
         <Header />
       </div>
     </aside>
