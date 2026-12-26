@@ -47,6 +47,8 @@ export default function InstallPrompt() {
 
   if (installed) return null;
 
+  const android = /android/i.test(navigator.userAgent);
+
   const install = async () => {
     if (!event) {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -87,6 +89,11 @@ export default function InstallPrompt() {
       <p className="font-semibold">Install Solar Fault app</p>
       <p className="mt-1 text-sm text-slate-400">{help || "Open it from your home screen like any other app."}</p>
       <div className="mt-3 flex justify-end gap-2">
+        {android && (
+          <a href="/solar-fault.apk" download className="rounded-lg px-4 py-2 text-sm text-sky-400">
+            Download APK
+          </a>
+        )}
         <button onClick={skip} className="rounded-lg px-4 py-2 text-sm text-slate-300">
           Skip
         </button>
