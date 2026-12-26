@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.solar_fault_response.twa",
+        "sha256_cert_fingerprints": ["FF:95:07:A4:1C:E8:2D:5B:14:DC:63:27:1F:85:B6:C5:18:D1:68:7D:F7:3F:04:4C:07:EE:25:A4:92:10:64:EB"]
+      }
+    }]
