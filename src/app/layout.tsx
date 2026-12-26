@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Sidebar from "@/components/Sidebar";
 import RegisterSW from "@/components/RegisterSW";
+import InstallPrompt from "@/components/InstallPrompt";
 
 import { LiveProvider } from "@/lib/live";
 import "./globals.css";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`dark ${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-slate-950 text-slate-100">
         <RegisterSW />
+        <InstallPrompt />
         <LiveProvider>
           <div className="flex min-h-screen flex-col">
             <Sidebar />
