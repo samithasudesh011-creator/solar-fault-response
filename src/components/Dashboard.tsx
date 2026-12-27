@@ -5,6 +5,8 @@ import IncidentList from "@/components/IncidentList";
 import PanelView from "@/components/PanelView";
 import SimulatorControls from "@/components/SimulatorControls";
 import SiteBar from "@/components/SiteBar";
+import OutputChart from "@/components/OutputChart";
+import { capacityKwp } from "@/lib/site";
 import { useLive } from "@/lib/live";
 
 const errorBox = "rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-sm text-rose-400";
@@ -19,13 +21,18 @@ export default function Dashboard() {
   const faults = panels.filter((p) => p.status === "fault").length;
   const pending = incidents.filter((i) => i.status === "pending").length;
 
-  const max = Math.max(8, ...history);
-  const points = history.map((v, i) => `${(i / Math.max(1, history.length - 1)) * 100},${28 - (v / max) * 26}`).join(" ");
+  // fault panels වලින් නැති වෙන output එක (array median එකට සාපේක්ෂව)
+  const sorted = panels.map((p) => Number(p.watts)).sort((a, b) => a - b);
+  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+  const lossKw = panels.filter((p) => p.status === "fault").reduce((sum, p) => sum + Math.max(0, median - Number(p.watts)), 0) / 1000;
+
   const kpis = [
-    { label: "Total output", value: `${totalKw.toFixed(2)} kW`, tone: "" },
-    { label: "Healthy", value: String(panels.length - faults), tone: "text-emerald-400" },
-    { label: "Faults", value: String(faults), tone: faults ? "text-rose-400" : "" },
-    { label: "Pending approval", value: String(pending), tone: pending ? "text-[#f59e0b]" : "" },
+    { label: "Total output", value: `${totalKw.toFixed(2)} kW`, note: "right now", tone: "" },
+    { label: "Performance", value: `${Math.round((totalKw / capacityKwp) * 100)}%`, note: `of ${capacityKwp.toFixed(2)} kWp`, tone: "" },
+    { label: "Est. loss", value: `${lossKw.toFixed(2)} kW`, note: "from fault panels", tone: lossKw ? "text-rose-400" : "" },
+    { label: "Healthy", value: String(panels.length - faults), note: `of ${panels.length} panels`, tone: "text-emerald-400" },
+    { label: "Faults", value: String(faults), note: "panels", tone: faults ? "text-rose-400" : "" },
+    { label: "Pending approval", value: String(pending), note: "incidents", tone: pending ? "text-[#f59e0b]" : "" },
   ];
   const card = "rounded-lg border border-slate-800 bg-slate-900";
 
@@ -40,19 +47,12 @@ export default function Dashboard() {
       ) : (
         <>
           <SiteBar lastReading={lastReading} />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {kpis.map((k, i) => (
-              <div key={k.label} className={`${card} flex items-end justify-between gap-3 px-4 py-3`}>
-                <div>
-                  <p className="label">{k.label}</p>
-                  <p className={`num text-3xl font-bold tracking-tight ${k.tone}`}>{k.value}</p>
-                </div>
-                {i === 0 && history.length > 1 && (
-                  <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-8 w-28 text-amber-400" role="img" aria-label="Output this session">
-                    <title>Output this session</title>
-                    <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-                  </svg>
-                )}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            {kpis.map((k) => (
+              <div key={k.label} className={`${card} px-4 py-3`}>
+                <p className="label">{k.label}</p>
+                <p className={`num whitespace-nowrap text-2xl font-bold tracking-tight sm:text-3xl ${k.tone}`}>{k.value}</p>
+                <p className="text-xs text-slate-400">{k.note}</p>
               </div>
             ))}
           </div>
@@ -75,6 +75,8 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+
+          <OutputChart points={history} capacity={capacityKwp} />
         </>
       )}
     </section>

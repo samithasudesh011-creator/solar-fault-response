@@ -5,7 +5,7 @@ import type { Incident, IncidentEvent, Panel } from "@/lib/mock";
 import { generateReadings, type Mode, type Reading } from "@/lib/simulator";
 
 type Data = { panels: Panel[]; incidents: Incident[]; events: IncidentEvent[] };
-type State = { data: Data | null; error: string | null; history: number[] };
+type State = { data: Data | null; error: string | null; history: { t: number; kw: number }[] };
 type Live = State & { mode: Mode | null; setMode: (mode: Mode | null) => void; sendError: string | null; lastReading: number | null };
 
 const LiveContext = createContext<Live>({
@@ -37,7 +37,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         if (!res.ok) throw new Error();
         const data: Data = await res.json();
         const kw = data.panels.reduce((sum, p) => sum + Number(p.watts), 0) / 1000;
-        if (!stopped) setLive((prev) => ({ data, error: null, history: [...prev.history.slice(-59), kw] }));
+        if (!stopped) setLive((prev) => ({ data, error: null, history: [...prev.history.slice(-199), { t: Date.now(), kw }] }));
       } catch {
         // පරණ data තියාගෙන error එක පෙන්නනවා
         if (!stopped) setLive((prev) => ({ ...prev, error: "Could not load data. Retrying." }));
