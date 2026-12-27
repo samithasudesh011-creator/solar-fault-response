@@ -15,7 +15,7 @@
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": secret },
       body: JSON.stringify({ readings: body.readings }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(45000),
     });
     if (!res.ok) {
       return Response.json({ error: "Workflow failed" }, { status: 502 });

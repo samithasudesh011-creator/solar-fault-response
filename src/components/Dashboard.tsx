@@ -1,64 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import IncidentList from "@/components/IncidentList";
 import PanelView from "@/components/PanelView";
 import SimulatorControls from "@/components/SimulatorControls";
 import { useLive } from "@/lib/live";
-import { generateReadings, type Mode, type Reading } from "@/lib/simulator";
 
 const errorBox = "rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-sm text-rose-400";
 
 export default function Dashboard() {
-  const [mode, setMode] = useState<Mode | null>(null);
-  const [sendError, setSendError] = useState<string | null>(null);
-  const { data, error } = useLive();
+  const { data, error, history, mode, setMode, sendError } = useLive();
   const [open, setOpen] = useState(true);
-  const [history, setHistory] = useState<number[]>([]);
-
-  useEffect(() => {
-    if (!data) return;
-    const kw = data.panels.reduce((s, p) => s + Number(p.watts), 0) / 1000;
-    setHistory((h) => [...h.slice(-59), kw]);
-  }, [data]);
-
-  useEffect(() => {
-    const onRepaired = () => setMode((m) => (m ? "normal" : m));
-    window.addEventListener("panel-repaired", onRepaired);
-    return () => window.removeEventListener("panel-repaired", onRepaired);
-  }, []);
-
-  useEffect(() => {
-    if (!mode) return;
-    let tick = 0;
-    let busy = false;
-
-    const send = async () => {
-      const readings: Reading[] = generateReadings(mode, tick++);
-      if (busy) return; // කලින් request එක තවම ඉවර නෑ
-      busy = true;
-      try {
-        const res = await fetch("/api/readings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ readings }),
-        });
-        const body = await res.json().catch(() => null);
-        setSendError(res.ok ? null : (body?.error ?? "Could not send readings"));
-      } catch {
-        setSendError("Could not send readings");
-      } finally {
-        busy = false;
-      }
-    };
-
-    const first = setTimeout(send, 0);
-    const timer = setInterval(send, 3000);
-    return () => {
-      clearTimeout(first);
-      clearInterval(timer);
-    };
-  }, [mode]);
 
   const panels = data?.panels ?? [];
   const incidents = data?.incidents ?? [];

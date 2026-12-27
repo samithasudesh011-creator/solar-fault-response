@@ -2,16 +2,28 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import type { Incident, IncidentEvent, Panel } from "@/lib/mock";
+import { generateReadings, type Mode, type Reading } from "@/lib/simulator";
 
 type Data = { panels: Panel[]; incidents: Incident[]; events: IncidentEvent[] };
-type Live = { data: Data | null; error: string | null };
+type State = { data: Data | null; error: string | null; history: number[] };
+type Live = State & { mode: Mode | null; setMode: (mode: Mode | null) => void; sendError: string | null };
 
-const LiveContext = createContext<Live>({ data: null, error: null });
+const LiveContext = createContext<Live>({
+  data: null,
+  error: null,
+  history: [],
+  mode: null,
+  setMode: () => {},
+  sendError: null,
+});
 
 export const useLive = () => useContext(LiveContext);
 
 export function LiveProvider({ children }: { children: React.ReactNode }) {
-  const [live, setLive] = useState<Live>({ data: null, error: null });
+  const [live, setLive] = useState<State>({ data: null, error: null, history: [] });
+  // simulator එක මෙතන තියෙන නිසා page මාරු කළත් නවතින්නෙ නෑ
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   useEffect(() => {
     let stopped = false;
@@ -22,10 +34,11 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         const res = await fetch("/api/state", { cache: "no-store", signal: AbortSignal.timeout(15000) });
         if (!res.ok) throw new Error();
         const data: Data = await res.json();
-        if (!stopped) setLive({ data, error: null });
+        const kw = data.panels.reduce((sum, p) => sum + Number(p.watts), 0) / 1000;
+        if (!stopped) setLive((prev) => ({ data, error: null, history: [...prev.history.slice(-59), kw] }));
       } catch {
         // පරණ data තියාගෙන error එක පෙන්නනවා
-        if (!stopped) setLive((prev) => ({ data: prev.data, error: "Could not load data. Retrying." }));
+        if (!stopped) setLive((prev) => ({ ...prev, error: "Could not load data. Retrying." }));
       }
       if (!stopped) timer = setTimeout(load, 3000);
     };
@@ -37,5 +50,43 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  return <LiveContext.Provider value={live}>{children}</LiveContext.Provider>;
+  useEffect(() => {
+    const onRepaired = () => setMode((m) => (m ? "normal" : m));
+    window.addEventListener("panel-repaired", onRepaired);
+    return () => window.removeEventListener("panel-repaired", onRepaired);
+  }, []);
+
+  useEffect(() => {
+    if (!mode) return;
+    let tick = 0;
+    let busy = false;
+
+    const send = async () => {
+      const readings: Reading[] = generateReadings(mode, tick++);
+      if (busy) return; // කලින් request එක තවම ඉවර නෑ
+      busy = true;
+      try {
+        const res = await fetch("/api/readings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ readings }),
+        });
+        const body = await res.json().catch(() => null);
+        setSendError(res.ok ? null : (body?.error ?? "Could not send readings"));
+      } catch {
+        setSendError("Could not send readings");
+      } finally {
+        busy = false;
+      }
+    };
+
+    const first = setTimeout(send, 0);
+    const timer = setInterval(send, 3000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [mode]);
+
+  return <LiveContext.Provider value={{ ...live, mode, setMode, sendError }}>{children}</LiveContext.Provider>;
 }

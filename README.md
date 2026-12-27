@@ -54,7 +54,7 @@ npm install
 
 ### 2. Database
 
-In the Supabase SQL editor, run the SQL from section 4 and then section 6b of [SOLAR_PROJECT_PLAN.md](SOLAR_PROJECT_PLAN.md).
+Create a new Supabase project, then run [supabase/schema.sql](supabase/schema.sql) once in the SQL editor.
 
 ### 3. n8n
 
@@ -66,23 +66,14 @@ Open http://localhost:5678, then:
 
 1. Import the five files in `n8n/`.
 2. Add your own credentials (webhook header auth `x-api-key`, Supabase, Gemini, Telegram) and select them in the nodes.
-3. Check each `Config` node, and replace `PUT_CHAT_ID_HERE` with your Telegram chat ID.
+3. In each `Config` node set `supabaseUrl` to your project URL, and replace `PUT_CHAT_ID_HERE` with your Telegram chat ID.
 4. Set WF3 as the error workflow in the WF1 and WF2 settings.
 5. Publish the workflows.
 6. Run WF4 once with `docs/maintenance-guide.md`.
 
 ### 4. Environment
 
-Create `.env.local` (never commit it):
-
-```
-N8N_READINGS_URL=   # WF1 production webhook URL
-N8N_APPROVE_URL=    # WF2 production webhook URL
-N8N_ASK_URL=        # WF5 production webhook URL
-N8N_SECRET=         # same value as the x-api-key header credential
-SUPABASE_URL=
-SUPABASE_SERVICE_KEY=
-```
+Copy `.env.example` to `.env.local` and fill in the values. Never commit `.env.local`.
 
 ### 5. Run
 
