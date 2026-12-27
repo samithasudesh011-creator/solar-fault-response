@@ -21,7 +21,7 @@ export default function Dashboard() {
   const faults = panels.filter((p) => p.status === "fault").length;
   const pending = incidents.filter((i) => i.status === "pending").length;
 
-  // fault panels වලින් නැති වෙන output එක (array median එකට සාපේක්ෂව)
+  
   const sorted = panels.map((p) => Number(p.watts)).sort((a, b) => a - b);
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
   const lossKw = panels.filter((p) => p.status === "fault").reduce((sum, p) => sum + Math.max(0, median - Number(p.watts)), 0) / 1000;
