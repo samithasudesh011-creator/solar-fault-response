@@ -253,7 +253,7 @@
           "name": "Telegram account"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -322,6 +322,41 @@
       ],
       "id": "17be4170-1171-4864-b8d3-2efa0dbc6e57",
       "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ incident_id: $('Update incident').first().json.id, message: 'Telegram message to technician failed for panel ' + $('Update incident').first().json.panel_id }) }}",
+        "options": {}
+      },
+      "id": "e90376cc-95bf-460a-a4bd-3c262e9f87e8",
+      "name": "Log Telegram failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1580,
+        616
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
+      }
     }
   ],
   "connections": {
@@ -406,6 +441,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Log Telegram failure",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -441,6 +483,17 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Telegram failure": {
+      "main": [
         [
           {
             "node": "Respond OK",
