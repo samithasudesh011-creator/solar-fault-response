@@ -39,7 +39,7 @@
               "id": "u",
               "name": "supabaseUrl",
               "type": "string",
-              "value": "https://jhbuumjryxfeyvzjhvmi.supabase.co"
+              "value": "PUT_SUPABASE_URL_HERE"
             },
             {
               "id": "m",

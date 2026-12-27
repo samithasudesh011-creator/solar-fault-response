@@ -39,7 +39,7 @@
               "id": "087fd114-3eba-41c3-9aa8-f424f3a60d5e",
               "name": "supabaseUrl",
               "type": "string",
-              "value": "https://jhbuumjryxfeyvzjhvmi.supabase.co"
+              "value": "PUT_SUPABASE_URL_HERE"
             }
           ]
         },
