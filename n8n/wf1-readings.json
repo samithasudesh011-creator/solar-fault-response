@@ -154,7 +154,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.panels) }}",
+        "jsonBody": "={{ JSON.stringify($('Detect').first().json.panels) }}",
         "options": {}
       },
       "name": "Save panels",
@@ -456,6 +456,42 @@
         2000,
         0
       ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/panels?on_conflict=id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Detect').first().json.panels) }}",
+        "options": {}
+      },
+      "name": "Save panels (fault)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3008,
+        200
+      ],
+      "id": "b2944c47-9bb6-4d9d-ad45-51d21d46ff1f",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "B67juRpLPguDnK9Y",
+          "name": "Supabase account"
+        }
+      }
     }
   ],
   "connections": {
@@ -507,7 +543,7 @@
       "main": [
         [
           {
-            "node": "Save panels",
+            "node": "New fault?",
             "type": "main",
             "index": 0
           }
@@ -518,7 +554,7 @@
       "main": [
         [
           {
-            "node": "New fault?",
+            "node": "Respond",
             "type": "main",
             "index": 0
           }
@@ -536,7 +572,7 @@
         ],
         [
           {
-            "node": "Respond",
+            "node": "Save panels",
             "type": "main",
             "index": 0
           }
@@ -558,7 +594,7 @@
       "main": [
         [
           {
-            "node": "Telegram manager",
+            "node": "Save panels (fault)",
             "type": "main",
             "index": 0
           }
@@ -636,6 +672,17 @@
         [
           {
             "node": "Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save panels (fault)": {
+      "main": [
+        [
+          {
+            "node": "Telegram manager",
             "type": "main",
             "index": 0
           }
