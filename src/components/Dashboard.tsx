@@ -4,12 +4,13 @@ import { useState } from "react";
 import IncidentList from "@/components/IncidentList";
 import PanelView from "@/components/PanelView";
 import SimulatorControls from "@/components/SimulatorControls";
+import SiteBar from "@/components/SiteBar";
 import { useLive } from "@/lib/live";
 
 const errorBox = "rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-2 text-sm text-rose-400";
 
 export default function Dashboard() {
-  const { data, error, history, mode, setMode, sendError } = useLive();
+  const { data, error, history, mode, setMode, sendError, lastReading } = useLive();
   const [open, setOpen] = useState(true);
 
   const panels = data?.panels ?? [];
@@ -38,6 +39,7 @@ export default function Dashboard() {
         !error && <p className="text-sm text-slate-400">Loading...</p>
       ) : (
         <>
+          <SiteBar lastReading={lastReading} />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {kpis.map((k, i) => (
               <div key={k.label} className={`${card} flex items-end justify-between gap-3 px-4 py-3`}>

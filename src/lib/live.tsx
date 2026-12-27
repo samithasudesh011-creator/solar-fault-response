@@ -6,7 +6,7 @@ import { generateReadings, type Mode, type Reading } from "@/lib/simulator";
 
 type Data = { panels: Panel[]; incidents: Incident[]; events: IncidentEvent[] };
 type State = { data: Data | null; error: string | null; history: number[] };
-type Live = State & { mode: Mode | null; setMode: (mode: Mode | null) => void; sendError: string | null };
+type Live = State & { mode: Mode | null; setMode: (mode: Mode | null) => void; sendError: string | null; lastReading: number | null };
 
 const LiveContext = createContext<Live>({
   data: null,
@@ -15,6 +15,7 @@ const LiveContext = createContext<Live>({
   mode: null,
   setMode: () => {},
   sendError: null,
+  lastReading: null,
 });
 
 export const useLive = () => useContext(LiveContext);
@@ -24,6 +25,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   // simulator එක මෙතන තියෙන නිසා page මාරු කළත් නවතින්නෙ නෑ
   const [mode, setMode] = useState<Mode | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [lastReading, setLastReading] = useState<number | null>(null);
 
   useEffect(() => {
     let stopped = false;
@@ -73,6 +75,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         });
         const body = await res.json().catch(() => null);
         setSendError(res.ok ? null : (body?.error ?? "Could not send readings"));
+        if (res.ok) setLastReading(Date.now());
       } catch {
         setSendError("Could not send readings");
       } finally {
@@ -88,5 +91,5 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
     };
   }, [mode]);
 
-  return <LiveContext.Provider value={{ ...live, mode, setMode, sendError }}>{children}</LiveContext.Provider>;
+  return <LiveContext.Provider value={{ ...live, mode, setMode, sendError, lastReading }}>{children}</LiveContext.Provider>;
 }
