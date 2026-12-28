@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Incident } from "@/lib/mock";
+import { useLive } from "@/lib/live";
 
 const severity = { low: "text-slate-300", medium: "text-[#f59e0b]", high: "text-rose-400" };
 const status = {
@@ -12,6 +13,7 @@ const status = {
 };
 
 export default function IncidentCard({ incident }: { incident: Incident & { steps?: string | null; source?: string | null } }) {
+  const isAdmin = useLive().data?.user.role === "admin";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,7 +62,7 @@ export default function IncidentCard({ incident }: { incident: Incident & { step
         )}
         <span>{new Date(incident.created_at).toLocaleString()}</span>
       </p>
-      {incident.status === "pending" && (
+      {isAdmin && incident.status === "pending" && (
         <div className="mt-3 flex gap-2">
           <button type="button" disabled={busy} onClick={() => decide("approved")}
             className="cursor-pointer rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-medium text-slate-950 disabled:opacity-40">
@@ -72,7 +74,7 @@ export default function IncidentCard({ incident }: { incident: Incident & { step
           </button>
         </div>
       )}
-      {incident.status === "approved" && (
+      {isAdmin && incident.status === "approved" && (
         <button type="button" disabled={busy} onClick={() => decide("resolved")}
           className="mt-3 cursor-pointer rounded-lg border border-slate-800 px-3 py-1.5 text-sm text-slate-100 hover:bg-slate-800 disabled:opacity-40">
           Mark repaired

@@ -67,7 +67,11 @@ export default function Dashboard() {
               </button>
               {/* Stays mounted while hidden */}
               <div className={open ? "space-y-3" : "hidden"}>
-                <SimulatorControls mode={mode} onChange={setMode} />
+                {data.user.role === "admin" ? (
+                  <SimulatorControls mode={mode} onChange={setMode} />
+                ) : (
+                  <p className={`${card} p-3 text-sm text-slate-400`}>View only account. An admin runs the simulator and approves jobs.</p>
+                )}
                 <div className={`${card} max-h-[calc(70vh-11rem)] overflow-y-auto p-3`}>
                   <h2 className="label mb-2">Open incidents</h2>
                   <IncidentList incidents={incidents.filter((i) => i.status === "pending" || i.status === "approved")} />

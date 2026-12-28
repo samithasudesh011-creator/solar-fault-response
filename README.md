@@ -10,6 +10,7 @@ A demo system that watches 24 solar panels, flags underperforming ones, suggests
 - Fault detection against the array median, ignoring cloud and night conditions
 - AI cause, action and severity, with a fallback text if the AI call fails
 - Repair steps retrieved from a maintenance guide (RAG), with the source section
+- Email and password sign in (Supabase Auth) with Admin and Viewer roles
 - Human approval before a technician is messaged on Telegram
 - Manual Assistant that answers from the guide or says it does not know
 - Error alert workflow
@@ -56,6 +57,20 @@ npm install
 
 Create a new Supabase project, then run [supabase/schema.sql](supabase/schema.sql) once in the SQL editor.
 
+### Users and roles
+
+1. In Supabase open **Authentication**, turn off **Allow new users to sign up**, then add your users with **Auto Confirm User** on.
+2. Give one of them the admin role in the SQL editor, then sign in again:
+
+```sql
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}' where email = 'you@example.com';
+```
+
+| Role | Can do |
+|---|---|
+| Admin | Run the simulator, approve, reject, mark repaired, ask the manual |
+| Viewer (any other user) | See the dashboard and incidents, ask the manual |
+
 ### 3. n8n
 
 ```bash
@@ -84,6 +99,8 @@ npm run dev
 Open http://localhost:3000.
 
 ## Try it
+
+Sign in as an admin, then:
 
 1. Click **Normal**, then **Dead panel**. A panel turns red and an incident appears.
 2. Click **Approve**. The technician gets the job with repair steps.

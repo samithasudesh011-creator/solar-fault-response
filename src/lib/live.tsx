@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import type { User } from "@/lib/auth";
 import type { Incident, IncidentEvent, Panel } from "@/lib/mock";
 import { generateReadings, type Mode, type Reading } from "@/lib/simulator";
 
-type Data = { panels: Panel[]; incidents: Incident[]; events: IncidentEvent[] };
+type Data = { panels: Panel[]; incidents: Incident[]; events: IncidentEvent[]; user: User };
 type State = { data: Data | null; error: string | null; history: { t: number; kw: number }[] };
 type Live = State & { mode: Mode | null; setMode: (mode: Mode | null) => void; sendError: string | null; lastReading: number | null };
 
@@ -27,13 +29,20 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const [sendError, setSendError] = useState<string | null>(null);
   const [lastReading, setLastReading] = useState<number | null>(null);
 
+  const signedOut = usePathname() === "/login"; // No polling on the sign-in page
+
   useEffect(() => {
+    if (signedOut) return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
 
     const load = async () => {
       try {
         const res = await fetch("/api/state", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+        if (res.status === 401) {
+          window.location.assign("/login");
+          return;
+        }
         if (!res.ok) throw new Error();
         const data: Data = await res.json();
         const kw = data.panels.reduce((sum, p) => sum + Number(p.watts), 0) / 1000;
@@ -50,7 +59,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, []);
+  }, [signedOut]);
 
   useEffect(() => {
     const onRepaired = () => setMode((m) => (m ? "normal" : m));

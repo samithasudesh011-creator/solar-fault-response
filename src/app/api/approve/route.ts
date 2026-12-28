@@ -1,4 +1,9 @@
+import { requireUser } from "@/lib/auth-server";
+
 export async function POST(request: Request) {
+  const { denied } = await requireUser("admin");
+  if (denied) return denied;
+
   const url = process.env.N8N_APPROVE_URL;
   const secret = process.env.N8N_SECRET;
   if (!url || !secret) {

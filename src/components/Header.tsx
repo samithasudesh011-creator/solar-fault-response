@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useLive } from "@/lib/live";
 
@@ -10,6 +11,11 @@ export default function Header() {
     : data
       ? ["bg-emerald-400", "Live"]
       : ["bg-slate-500", "Connecting"];
+
+  const signOut = async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    window.location.assign("/login");
+  };
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 gap-4">
@@ -22,6 +28,13 @@ export default function Header() {
         Simulated data
       </span>
       <ThemeToggle />
+      {data && (
+        <button type="button" onClick={signOut} title={data.user.email}
+          className="flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-800 px-2.5 py-1 text-xs capitalize text-slate-400 hover:text-slate-100">
+          {data.user.role}
+          <LogOut size={14} aria-label="Sign out" />
+        </button>
+      )}
       </div>
     </header>
   );

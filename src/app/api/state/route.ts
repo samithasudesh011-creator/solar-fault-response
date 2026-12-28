@@ -1,7 +1,11 @@
 import { connection } from "next/server";
+import { requireUser } from "@/lib/auth-server";
 
 export async function GET() {
   await connection(); // Do not cache at build time
+
+  const { user, denied } = await requireUser();
+  if (denied) return denied;
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
@@ -25,7 +29,7 @@ export async function GET() {
       get("incidents?select=*&order=created_at.desc&limit=50"),
       get("events?select=*&order=created_at.desc&limit=50"),
     ]);
-    return Response.json({ panels, incidents, events });
+    return Response.json({ panels, incidents, events, user });
   } catch {
     return Response.json({ error: "Could not load data" }, { status: 502 });
   }

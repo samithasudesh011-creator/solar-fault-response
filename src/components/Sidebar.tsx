@@ -14,6 +14,7 @@ const links = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  if (pathname === "/login") return null;
 
   return (
     <aside className="sticky top-0 z-40 flex min-h-13 flex-wrap items-center gap-x-6 gap-y-1 border-b border-slate-800 bg-slate-900 px-4">

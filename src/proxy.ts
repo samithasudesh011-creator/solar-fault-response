@@ -1,19 +1,29 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ACCESS_COOKIE, REFRESH_COOKIE, cookieOptions, expiresSoon, isConfigured, refreshSession } from "@/lib/auth";
 
-// Password gate: without it anyone with the URL could approve jobs.
-export function proxy(request: NextRequest) {
-  const password = process.env.DASHBOARD_PASSWORD;
-  if (!password) {
-    if (process.env.NODE_ENV !== "production") return NextResponse.next();
-    return new NextResponse("Set DASHBOARD_PASSWORD", { status: 500 });
+// Sends signed-out visitors to /login and renews old sessions.
+// The API routes do the real token check (see lib/auth-server.ts).
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname === "/login" || pathname.startsWith("/api/auth/")) return NextResponse.next();
+
+  const access = request.cookies.get(ACCESS_COOKIE)?.value;
+  if (access && !expiresSoon(access)) return NextResponse.next();
+
+  const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
+  const session = refresh && isConfigured() ? await refreshSession(refresh).catch(() => null) : null;
+  if (session) {
+    // Update the request too, so the route sees the new token
+    request.cookies.set(ACCESS_COOKIE, session.access_token);
+    request.cookies.set(REFRESH_COOKIE, session.refresh_token);
+    const response = NextResponse.next({ request: { headers: request.headers } });
+    response.cookies.set(ACCESS_COOKIE, session.access_token, cookieOptions);
+    response.cookies.set(REFRESH_COOKIE, session.refresh_token, cookieOptions);
+    return response;
   }
-  if (request.headers.get("authorization") === `Basic ${btoa(`admin:${password}`)}`) {
-    return NextResponse.next();
-  }
-  return new NextResponse("Login required", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Solar Fault Response"' },
-  });
+
+  if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Please sign in" }, { status: 401 });
+  return NextResponse.redirect(new URL("/login", request.url));
 }
 
 export const config = {

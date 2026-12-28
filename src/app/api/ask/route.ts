@@ -1,4 +1,9 @@
-﻿export async function POST(req: Request) {
+﻿import { requireUser } from "@/lib/auth-server";
+
+export async function POST(req: Request) {
+  const { denied } = await requireUser();
+  if (denied) return denied;
+
   const body = await req.json().catch(() => null);
   const question = typeof body?.question === "string" ? body.question.trim() : "";
 
