@@ -5,6 +5,7 @@ import IncidentList from "@/components/IncidentList";
 import PanelView from "@/components/PanelView";
 import SimulatorControls from "@/components/SimulatorControls";
 import SiteBar from "@/components/SiteBar";
+import Timeline from "@/components/Timeline";
 import OutputChart from "@/components/OutputChart";
 import { capacityKwp } from "@/lib/site";
 import { useLive } from "@/lib/live";
@@ -20,6 +21,7 @@ export default function Dashboard() {
   const totalKw = panels.reduce((sum, p) => sum + Number(p.watts), 0) / 1000;
   const faults = panels.filter((p) => p.status === "fault").length;
   const pending = incidents.filter((i) => i.status === "pending").length;
+  const openIncidents = incidents.filter((i) => i.status === "pending" || i.status === "approved");
 
   // Output lost on fault panels, compared with the array median
   const sorted = panels.map((p) => Number(p.watts)).sort((a, b) => a - b);
@@ -74,8 +76,12 @@ export default function Dashboard() {
                 )}
                 <div className={`${card} max-h-[calc(70vh-11rem)] overflow-y-auto p-3`}>
                   <h2 className="label mb-2">Open incidents</h2>
-                  <IncidentList incidents={incidents.filter((i) => i.status === "pending" || i.status === "approved")} />
+                  <IncidentList incidents={openIncidents} />
                 </div>
+                {/* Shows what the system did when nothing needs attention */}
+                {openIncidents.length === 0 && data.events.length > 0 && (
+                  <Timeline title="Recent activity" events={data.events.slice(0, 5)} />
+                )}
               </div>
             </div>
           </div>
