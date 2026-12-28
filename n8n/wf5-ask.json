@@ -178,7 +178,7 @@
       ],
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 2000,
+      "waitBetweenTries": 3000,
       "credentials": {
         "googlePalmApi": {
           "id": "HzeBY02YuAIBK10Y",
