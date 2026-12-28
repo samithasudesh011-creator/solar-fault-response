@@ -21,7 +21,7 @@ export default function Dashboard() {
   const faults = panels.filter((p) => p.status === "fault").length;
   const pending = incidents.filter((i) => i.status === "pending").length;
 
-  
+  // Output lost on fault panels, compared with the array median
   const sorted = panels.map((p) => Number(p.watts)).sort((a, b) => a - b);
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
   const lossKw = panels.filter((p) => p.status === "fault").reduce((sum, p) => sum + Math.max(0, median - Number(p.watts)), 0) / 1000;
@@ -65,7 +65,7 @@ export default function Dashboard() {
               <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={`${card} label w-full cursor-pointer py-2`}>
                 {open ? "Hide inspector" : "Inspector"}
               </button>
-              {/* hide කළත් unmount කරන්නෙ නෑ */}
+              {/* Stays mounted while hidden */}
               <div className={open ? "space-y-3" : "hidden"}>
                 <SimulatorControls mode={mode} onChange={setMode} />
                 <div className={`${card} max-h-[calc(70vh-11rem)] overflow-y-auto p-3`}>

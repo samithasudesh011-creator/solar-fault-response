@@ -23,7 +23,7 @@ function canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D)
   return t;
 }
 
-// monocrystalline cells සහ busbar lines
+// Monocrystalline cells and busbar lines
 const cells = () =>
   canvasTexture(600, 440, (c) => {
     c.fillStyle = "#c9d1da";
@@ -104,7 +104,7 @@ function Tree({ x, z }: { x: number; z: number }) {
   );
 }
 
-// ඔයාගේ PC එකේ .las (uncompressed) හෝ .ply file එකක් කියවනවා
+// Reads a local .las (uncompressed) or .ply file
 async function readScan(file: File): Promise<BufferGeometry> {
   const buf = await file.arrayBuffer();
   let g: BufferGeometry;
@@ -246,7 +246,7 @@ function SolarPanel({ panel, map, dirt, shaded, onSelect }: { panel: Panel; map:
   );
 }
 
-// simulated point scan: ඇත්ත LiDAR data නෙවෙයි
+// Simulated point scan, not real LiDAR data
 function Scan({ panels }: { panels: Panel[] }) {
   const ref = useRef<BufferGeometry>(null);
   const layout = panels.map((p) => `${p.id}:${p.status}`).join();
@@ -272,7 +272,7 @@ function Scan({ panels }: { panels: Panel[] }) {
         else add(cx + w / 2, v * hh, cz + u * d, 0.58, 0.2, 0.45);
       }
     };
-    // ground සහ gravel road
+    // Ground and gravel road
     for (let i = 0; i < 120000; i++) {
       const x = (Math.random() - 0.5) * 24;
       const z = (Math.random() - 0.5) * 20;
@@ -296,7 +296,7 @@ function Scan({ panels }: { panels: Panel[] }) {
       }
       line([px - 0.75, 0.05, pz - 0.3], [px + 0.75, 0.05, pz - 0.3], 120, 0.12, 0.8, 0.5);
     }
-    // inverter station සහ fence
+    // Inverter station and fence
     box(-6.4, -3.4, 1.4, 1.1, 0.9, 9000);
     box(-6.4, -1.8, 0.7, 0.7, 0.6, 3500);
     const fx = 8.2;
@@ -312,7 +312,7 @@ function Scan({ panels }: { panels: Panel[] }) {
         line([x, 0, z], [x, 0.95, z], 60, 0.6, 0.05, 0.7);
       }
     }
-    // fence එකෙන් පිට ගස්
+    // Trees outside the fence
     for (let t = 0; t < 34; t++) {
       const x = -11 + rnd(t) * 22;
       const z = t % 2 ? -7.6 - rnd(t + 9) * 2 : 7.8 + rnd(t + 9) * 1.6;
@@ -349,7 +349,7 @@ function Scan({ panels }: { panels: Panel[] }) {
   );
 }
 
-// camera එක target එකට හිමින් පියාසර කරනවා; user drag කළොත් නවතිනවා
+// Flies the camera to the target; stops when the user drags
 function Rig({ focus, sky, spin }: { focus: Panel | undefined; sky: boolean; spin: boolean }) {
   const { camera, size } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
@@ -357,8 +357,8 @@ function Rig({ focus, sky, spin }: { focus: Panel | undefined; sky: boolean; spi
   const k = Math.max(1, 1.7 / (size.width / size.height));
   const key = `${focus?.id ?? 0}-${k}-${sky}`;
   const goal = useMemo(() => {
-    const t = focus ? new Vector3(...spot(focus)).setY(0.6) : new Vector3(0, 0, 0);
-    const offset = focus ? new Vector3(1.2, 1.8, 2.8) : new Vector3(0, 6.4 * k, 7.2 * k);
+    const t = focus ? new Vector3(...spot(focus)).setY(0.6) : new Vector3(0, 0, 0.6);
+    const offset = focus ? new Vector3(1.2, 1.8, 2.8) : new Vector3(0, 6.2 * k, 7 * k);
     return sky ? { t: new Vector3(0, 4.5, 0), p: new Vector3(0, 0.9, 13 * k) } : { t, p: t.clone().add(offset) };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -367,7 +367,7 @@ function Rig({ focus, sky, spin }: { focus: Panel | undefined; sky: boolean; spi
   }, [goal]);
 
   useFrame((_, dt) => {
-    camera.position.y = Math.max(0.35, camera.position.y); // බිම යටට යන්න දෙන්නෙ නෑ
+    camera.position.y = Math.max(0.35, camera.position.y); // Keeps the camera above the ground
     const c = controls.current;
     if (!c || !flying.current) return;
     const a = 1 - Math.exp(-3 * dt);

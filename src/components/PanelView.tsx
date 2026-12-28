@@ -17,6 +17,16 @@ export default function PanelView({ panels, mode }: { panels: Panel[]; mode: Mod
   return (
     <>
       <div className="relative">
+      <ul aria-label="Panel status colors" className="toolbar absolute left-3 top-3 z-10 flex gap-3 rounded-lg px-3 py-2 text-xs text-white">
+        <li className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-sm border border-white/60 bg-[#1b2f57]" />
+          Healthy
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-sm bg-[#ef4444]" />
+          Fault
+        </li>
+      </ul>
       <div className="absolute right-3 top-3 z-10">
         
         <div className="toolbar flex gap-1 rounded-lg p-1">

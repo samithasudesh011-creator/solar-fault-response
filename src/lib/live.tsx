@@ -22,7 +22,7 @@ export const useLive = () => useContext(LiveContext);
 
 export function LiveProvider({ children }: { children: React.ReactNode }) {
   const [live, setLive] = useState<State>({ data: null, error: null, history: [] });
-  // simulator එක මෙතන තියෙන නිසා page මාරු කළත් නවතින්නෙ නෑ
+  // The simulator lives here so it keeps running across pages
   const [mode, setMode] = useState<Mode | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [lastReading, setLastReading] = useState<number | null>(null);
@@ -39,7 +39,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         const kw = data.panels.reduce((sum, p) => sum + Number(p.watts), 0) / 1000;
         if (!stopped) setLive((prev) => ({ data, error: null, history: [...prev.history.slice(-199), { t: Date.now(), kw }] }));
       } catch {
-        // පරණ data තියාගෙන error එක පෙන්නනවා
+        // Keep the old data and show the error
         if (!stopped) setLive((prev) => ({ ...prev, error: "Could not load data. Retrying." }));
       }
       if (!stopped) timer = setTimeout(load, 3000);
@@ -65,7 +65,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
     const send = async () => {
       const readings: Reading[] = generateReadings(mode, tick++);
-      if (busy) return; // කලින් request එක තවම ඉවර නෑ
+      if (busy) return; // The previous request is still running
       busy = true;
       try {
         const res = await fetch("/api/readings", {

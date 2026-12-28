@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import type { Incident } from "@/lib/mock";
@@ -25,9 +25,9 @@ export default function IncidentCard({ incident }: { incident: Incident & { step
         body: JSON.stringify({ incident_id: incident.id, decision }),
       });
       if (res.ok) {
-        // repair වුණාම simulator එකේ දෝෂයත් නවත්වනවා
+        // A repair also clears the simulated fault
         if (decision === "resolved") window.dispatchEvent(new Event("panel-repaired"));
-        return; // ඊළඟ poll එකෙන් buttons අයින් වෙනවා
+        return; // The next poll removes the buttons
       }
       const body = await res.json().catch(() => null);
       setError(body?.error ?? "Could not save the decision");

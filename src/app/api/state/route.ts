@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 export async function GET() {
-  await connection(); 
+  await connection(); // Do not cache at build time
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
